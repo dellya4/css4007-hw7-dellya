@@ -62,13 +62,59 @@ I implemented four learning algorithms using exactly the supplied `data/paper-ga
 
 **Discrepancies and interpretation:** The 57 comparisons match the worked Part B references, with zero computational differences. This is not an independent OCR verification of the handwritten photos; any different handwritten value should be documented as a correction while preserving the original image. The values learned by different methods are not required to agree after only four games and a limited number of updates. Model-based learning estimates transitions and rewards and evaluates the fixed policy. Monte Carlo averages complete returns. TD(0) updates state values after each transition. Q-learning updates action values using the maximum next-action value. Unobserved action estimates remain initialized at zero and must not be interpreted as evidence of good play. Replaying these histories tests arithmetic and update order, not exploration or learned action selection.
 
-
 ## Part D — Simulated games
 
 ### Fixed-policy value estimates
 
-Link the shared logs, checkpoint value tables and visit counts. Explain
-missing states and differences among model-based, Monte Carlo and TD estimates.
+I used Gymnasium Blackjack-v1 with the fixed policy: **hit below 20, stick at 20 or 21**.
+
+Parameters: γ = 1.0, α = 0.1. I collected 10,000 games for each seed (11, 22, 33), with 30,000 games in total.
+
+The same saved game histories were replayed using Model-Based Learning, Every-Visit Monte Carlo, and TD(0). Results were saved after 100, 1,000, and 10,000 games.
+
+**Checkpoint results:**
+
+| Seed | Observed states (100 / 1k / 10k) | Model sweeps (100 / 1k / 10k) | Converged | Cut-offs |
+|------|----------------------------------|-------------------------------|-----------|----------|
+| 11   | 96 / 243 / 280                   | 6 / 12 / 11                   | Yes       | 0        |
+| 22   | 116 / 245 / 280                  | 6 / 10 / 11                   | Yes       | 0        |
+| 33   | 118 / 247 / 280                  | 5 / 11 / 11                   | Yes       | 0        |
+
+All 30,000 games completed successfully. Model-Based evaluation converged at every checkpoint with tolerance 0.000001.
+
+**Comparison of frequent and rare states:**
+
+The following values are shown as **Model-Based / Monte Carlo / TD(0)**.
+
+| Seed | Observation | Visits | Values after 10,000 games   |
+|------|-------------|-------:|-----------------------------|
+| 11   | (20, 10, 0) |    606 | 0.4158 / 0.4158 / 0.4393    |
+| 11   | (19, 10, 0) |    447 | −0.7285 / −0.7360 / −0.7231 |
+| 11   | (4, 6, 0)   |      1 | −0.6928 / −1.0000 / 0.0000  |
+| 22   | (20, 10, 0) |    633 | 0.4171 / 0.4171 / 0.0936    |
+| 33   | (20, 10, 0) |    616 | 0.4545 / 0.4545 / 0.4926    |
+| 33   | (4, 4, 0)   |      3 | −0.3545 / −1.0000 / −0.0781 |
+
+**Interpretation:**
+
+- Model-Based Learning estimates transition probabilities and rewards, then evaluates the fixed policy.
+- Monte Carlo averages complete episode returns.
+- TD(0) updates state values after every transition using bootstrapping.
+- Frequently visited states generally have more data, while rare states can have very different estimates.
+- TD(0) uses a constant learning rate, so its estimates remain sensitive to recent transitions.
+- Unobserved states and state-action pairs are marked as missing, not treated as known zero values.
+- Convergence of the estimated model does not prove that the values match the true Blackjack probabilities.
+
+All three methods evaluate the **same fixed policy**, rather than learning new actions.
+
+**Saved results:**
+
+- [Full experiment summary](outputs/part-d/fixed-policy/summary.md)
+- [Complete state comparison](outputs/part-d/fixed-policy/comparison.csv)
+- [State values at all checkpoints](outputs/part-d/fixed-policy/state_values.csv)
+- [Value tables separated by usable ace](outputs/part-d/fixed-policy/value_tables_10000.md)
+- [Observed and unobserved state-action pairs](outputs/part-d/fixed-policy/model_action_coverage.csv)
+- [All fixed-policy outputs](outputs/part-d/fixed-policy/)
 
 ### Q-learning and baseline evaluation
 
