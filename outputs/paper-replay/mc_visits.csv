@@ -1,0 +1,9 @@
+game,step,state,return_exact,return_decimal
+1,1,A,1,1
+1,2,B,1,1
+2,1,A,-1,-1
+3,1,C,0,0
+3,2,D,0,0
+3,3,E,0,0
+4,1,A,-1,-1
+4,2,B,-1,-1

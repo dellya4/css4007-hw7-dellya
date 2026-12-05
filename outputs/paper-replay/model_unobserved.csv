@@ -1,0 +1,6 @@
+state,action,status
+A,stick,UNOBSERVED
+B,hit,UNOBSERVED
+C,stick,UNOBSERVED
+D,stick,UNOBSERVED
+E,hit,UNOBSERVED

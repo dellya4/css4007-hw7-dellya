@@ -1,0 +1,81 @@
+Blackjack histories
+Parameters: gamma=1, alpha=0.1, initial V/Q=0, policy=hit below 20
+Note: fractions are exact internally. Paper reference is the worked Part B transcription.
+
+1. MODEL-BASED: counts, probabilities, rewards
+  (A, hit) -> B: count=2/3, P=2/3, mean_reward=0, rewards=[0;0]
+  (A, hit) -> END: count=1/3, P=1/3, mean_reward=-1, rewards=[-1]
+  (B, stick) -> END: count=2/2, P=1, mean_reward=0, rewards=[1;-1]
+  (C, hit) -> D: count=1/1, P=1, mean_reward=0, rewards=[0]
+  (D, hit) -> E: count=1/1, P=1, mean_reward=0, rewards=[0]
+  (E, stick) -> END: count=1/1, P=1, mean_reward=0, rewards=[0]
+  Unobserved state-actions: A/stick, B/hit, C/stick, D/stick, E/hit
+  Synchronous policy evaluation sweep 1: A=-1/3, B=0, C=0, D=0, E=0
+  Synchronous policy evaluation sweep 2: A=-1/3, B=0, C=0, D=0, E=0
+
+2. EVERY-VISIT DIRECT EVALUATION: each observed return
+  Game 1 step 1: V sample for A = 1
+  Game 1 step 2: V sample for B = 1
+  Game 2 step 1: V sample for A = -1
+  Game 3 step 1: V sample for C = 0
+  Game 3 step 2: V sample for D = 0
+  Game 3 step 3: V sample for E = 0
+  Game 4 step 1: V sample for A = -1
+  Game 4 step 2: V sample for B = -1
+  A: returns=[1;-1;-1], visits=3, average=-1/3
+  B: returns=[1;-1], visits=2, average=0
+  C: returns=[0], visits=1, average=0
+  D: returns=[0], visits=1, average=0
+  E: returns=[0], visits=1, average=0
+
+3. TD(0): every update, two passes
+  Pass 1 G1 step 1: A -> B; old=0, r=0, nextV=0, target=0, error=0, new=0
+  Pass 1 G1 step 2: B -> END; old=0, r=1, nextV=0, target=1, error=1, new=0.1
+  Pass 1 G2 step 1: A -> END; old=0, r=-1, nextV=0, target=-1, error=-1, new=-0.1
+  Pass 1 G3 step 1: C -> D; old=0, r=0, nextV=0, target=0, error=0, new=0
+  Pass 1 G3 step 2: D -> E; old=0, r=0, nextV=0, target=0, error=0, new=0
+  Pass 1 G3 step 3: E -> END; old=0, r=0, nextV=0, target=0, error=0, new=0
+  Pass 1 G4 step 1: A -> B; old=-0.1, r=0, nextV=0.1, target=0.1, error=0.2, new=-0.08
+  Pass 1 G4 step 2: B -> END; old=0.1, r=-1, nextV=0, target=-1, error=-1.1, new=-0.01
+  Pass 2 G1 step 1: A -> B; old=-0.08, r=0, nextV=-0.01, target=-0.01, error=0.07, new=-0.073
+  Pass 2 G1 step 2: B -> END; old=-0.01, r=1, nextV=0, target=1, error=1.01, new=0.091
+  Pass 2 G2 step 1: A -> END; old=-0.073, r=-1, nextV=0, target=-1, error=-0.927, new=-0.1657
+  Pass 2 G3 step 1: C -> D; old=0, r=0, nextV=0, target=0, error=0, new=0
+  Pass 2 G3 step 2: D -> E; old=0, r=0, nextV=0, target=0, error=0, new=0
+  Pass 2 G3 step 3: E -> END; old=0, r=0, nextV=0, target=0, error=0, new=0
+  Pass 2 G4 step 1: A -> B; old=-0.1657, r=0, nextV=0.091, target=0.091, error=0.2567, new=-0.14003
+  Pass 2 G4 step 2: B -> END; old=0.091, r=-1, nextV=0, target=-1, error=-1.091, new=-0.0181
+  End of pass 1: A=-0.08, B=-0.01, C=0, D=0, E=0
+  End of pass 2: A=-0.14003, B=-0.0181, C=0, D=0, E=0
+
+4. Q-LEARNING: every update, two passes
+  Pass 1 G1 step 1: A/hit -> B; oldQ=0, r=0, maxNextQ=0, target=0, error=0, newQ=0
+  Pass 1 G1 step 2: B/stick -> END; oldQ=0, r=1, maxNextQ=0, target=1, error=1, newQ=0.1
+  Pass 1 G2 step 1: A/hit -> END; oldQ=0, r=-1, maxNextQ=0, target=-1, error=-1, newQ=-0.1
+  Pass 1 G3 step 1: C/hit -> D; oldQ=0, r=0, maxNextQ=0, target=0, error=0, newQ=0
+  Pass 1 G3 step 2: D/hit -> E; oldQ=0, r=0, maxNextQ=0, target=0, error=0, newQ=0
+  Pass 1 G3 step 3: E/stick -> END; oldQ=0, r=0, maxNextQ=0, target=0, error=0, newQ=0
+  Pass 1 G4 step 1: A/hit -> B; oldQ=-0.1, r=0, maxNextQ=0.1, target=0.1, error=0.2, newQ=-0.08
+  Pass 1 G4 step 2: B/stick -> END; oldQ=0.1, r=-1, maxNextQ=0, target=-1, error=-1.1, newQ=-0.01
+  Pass 2 G1 step 1: A/hit -> B; oldQ=-0.08, r=0, maxNextQ=0, target=0, error=0.08, newQ=-0.072
+  Pass 2 G1 step 2: B/stick -> END; oldQ=-0.01, r=1, maxNextQ=0, target=1, error=1.01, newQ=0.091
+  Pass 2 G2 step 1: A/hit -> END; oldQ=-0.072, r=-1, maxNextQ=0, target=-1, error=-0.928, newQ=-0.1648
+  Pass 2 G3 step 1: C/hit -> D; oldQ=0, r=0, maxNextQ=0, target=0, error=0, newQ=0
+  Pass 2 G3 step 2: D/hit -> E; oldQ=0, r=0, maxNextQ=0, target=0, error=0, newQ=0
+  Pass 2 G3 step 3: E/stick -> END; oldQ=0, r=0, maxNextQ=0, target=0, error=0, newQ=0
+  Pass 2 G4 step 1: A/hit -> B; oldQ=-0.1648, r=0, maxNextQ=0.091, target=0.091, error=0.2558, newQ=-0.13922
+  Pass 2 G4 step 2: B/stick -> END; oldQ=0.091, r=-1, maxNextQ=0, target=-1, error=-1.091, newQ=-0.0181
+  Final Q-values and greedy actions:
+  A: stick=0 (no (initial zero)), hit=-0.13922 (yes), greedy=stick, tie=no
+  B: stick=-0.0181 (yes), hit=0 (no (initial zero)), greedy=hit, tie=no
+  C: stick=0 (no (initial zero)), hit=0 (yes), greedy=stick/hit, tie=yes
+  D: stick=0 (no (initial zero)), hit=0 (yes), greedy=stick/hit, tie=yes
+  E: stick=0 (yes), hit=0 (no (initial zero)), greedy=stick/hit, tie=yes
+
+5. PAPER VS PROGRAM
+  Compared 57 entries; discrepancies=0
+  See outputs/paper-replay/paper_comparison.csv for all comparisons.
+  Confirm paper reference values against the original handwritten photos before submission.
+  These limited histories cannot establish true Blackjack probabilities or optimal actions.
+  Unobserved Q(s,a)=0 is an INITIALIZED value, not an observed good outcome.
+  No action selection or exploration was tested: histories are replayed unchanged.

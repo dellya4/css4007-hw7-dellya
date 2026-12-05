@@ -1,0 +1,11 @@
+state,action,q_exact,q_decimal,visits_in_one_pass,total_replay_updates,observed,greedy_actions,is_tie
+A,stick,0,0,0,0,no (initial zero),stick,no
+A,hit,-0.13922,-0.13922,3,6,yes,stick,no
+B,stick,-0.0181,-0.0181,2,4,yes,hit,no
+B,hit,0,0,0,0,no (initial zero),hit,no
+C,stick,0,0,0,0,no (initial zero),stick/hit,yes
+C,hit,0,0,1,2,yes,stick/hit,yes
+D,stick,0,0,0,0,no (initial zero),stick/hit,yes
+D,hit,0,0,1,2,yes,stick/hit,yes
+E,stick,0,0,1,2,yes,stick/hit,yes
+E,hit,0,0,0,0,no (initial zero),stick/hit,yes

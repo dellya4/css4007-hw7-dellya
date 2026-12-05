@@ -1,0 +1,11 @@
+sweep,state,policy_action,value_exact,value_decimal
+1,A,hit,-1/3,-0.333333333333333333333333
+1,B,stick,0,0
+1,C,hit,0,0
+1,D,hit,0,0
+1,E,stick,0,0
+2,A,hit,-1/3,-0.333333333333333333333333
+2,B,stick,0,0
+2,C,hit,0,0
+2,D,hit,0,0
+2,E,stick,0,0

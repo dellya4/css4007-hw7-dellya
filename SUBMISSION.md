@@ -4,7 +4,7 @@
 
 Which tools did you use, and for what?
 
-I used Chat-GPT for understanding and debugging 
+I used ChatGPT to understand the learning algorithms, assist with Python implementation, debug calculations, and prepare the report
 
 ## Setup and reproduction
 
@@ -40,8 +40,28 @@ implementing learners. Keep originals alongside any corrections.
 
 Link the fixed-history replay output in outputs/paper-replay/.
 
-| Method | State / action | Sweep / pass / update | Paper result | Program result | Difference | Explanation |
-| --- | --- | --- | --- | --- | --- | --- |
+I implemented four learning algorithms using exactly the supplied `data/paper-games.csv` and `data/states.csv` histories. No random Gymnasium games were used in Part C. The parameters are discount factor γ = 1.0, learning rate α = 0.1, and zero-initialized value/Q tables.
+
+**Reproduction command:** `python paper_replay.py`
+
+**Full output:** [run_log.txt](outputs/paper-replay/run_log.txt)
+
+**Complete paper-versus-program comparison:** [paper_comparison.csv](outputs/paper-replay/paper_comparison.csv). It contains 57 comparisons (both model-based sweeps, Monte Carlo estimates, all TD and Q updates, and final Q-values). The comparison uses reference results from the Part B worked calculations, which should be checked against the original photos.
+
+| Method            | State / action | Sweep / pass / update | Paper result | Program result | Difference | Explanation                     |
+|-------------------|----------------|-----------------------|-------------:|---------------:|-----------:|---------------------------------|
+| Model-Based       | A              | Sweep 1               |         -1/3 |           -1/3 |          0 | Two observed A→B and one A→END  |
+| Model-Based       | A              | Sweep 2               |         -1/3 |           -1/3 |          0 | Synchronous policy evaluation   |
+| Direct Evaluation | A              | 1 pass                |         -1/3 |           -1/3 |          0 | Mean of +1, -1, -1              |
+| TD(0)             | A              | Pass 2 final          |     -0.14003 |       -0.14003 |          0 | Sequential bootstrapped updates |
+| TD(0)             | B              | Pass 2 final          |      -0.0181 |        -0.0181 |          0 | Terminal reward updates         |
+| Q-Learning        | A / hit        | Pass 2 final          |     -0.13922 |       -0.13922 |          0 | Max over both successor actions |
+| Q-Learning        | B / stick      | Pass 2 final          |      -0.0181 |        -0.0181 |          0 | Includes win and loss           |
+
+**Saved output tables:** [Model counts and probabilities](outputs/paper-replay/model_transitions.csv), [Unobserved model actions](outputs/paper-replay/model_unobserved.csv), [Policy-evaluation sweeps](outputs/paper-replay/model_sweeps.csv), [Monte Carlo returns](outputs/paper-replay/mc_visits.csv), [Monte Carlo estimates](outputs/paper-replay/mc_summary.csv), [TD updates](outputs/paper-replay/td_updates.csv), [TD final values](outputs/paper-replay/td_summary.csv), [Q updates](outputs/paper-replay/q_updates.csv), and [Q table and greedy actions](outputs/paper-replay/q_final.csv).
+
+**Discrepancies and interpretation:** The 57 comparisons match the worked Part B references, with zero computational differences. This is not an independent OCR verification of the handwritten photos; any different handwritten value should be documented as a correction while preserving the original image. The values learned by different methods are not required to agree after only four games and a limited number of updates. Model-based learning estimates transitions and rewards and evaluates the fixed policy. Monte Carlo averages complete returns. TD(0) updates state values after each transition. Q-learning updates action values using the maximum next-action value. Unobserved action estimates remain initialized at zero and must not be interpreted as evidence of good play. Replaying these histories tests arithmetic and update order, not exploration or learned action selection.
+
 
 ## Part D — Simulated games
 
