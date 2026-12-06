@@ -8,8 +8,53 @@ I used ChatGPT to understand the learning algorithms, assist with Python impleme
 
 ## Setup and reproduction
 
-Record dependency versions, installation steps and exact commands for the
-paper replay, training and frozen-policy evaluation.
+**Environment:** Python 3 with Gymnasium Blackjack-v1 (`natural=False`, `sab=False`).
+
+**Dependencies (`requirements.txt`):**
+```text
+gymnasium>=1.1,<2
+matplotlib>=3.8,<4
+```
+
+**Installation:**
+```bash
+python -m pip install -r requirements.txt
+```
+
+**Part C — Paper replay:**
+```bash
+python paper_replay.py
+```
+Results: `outputs/paper-replay/`
+
+**Part D.1 — Fixed-policy learning:**
+```bash
+python fixed_policy.py
+```
+Runs 10,000 games for each seed (11, 22, 33).
+
+Results: `outputs/part-d/fixed-policy/`
+
+**Part D.2 — Q-learning:**
+```bash
+python q_learning.py
+```
+Trains 50,000 games per seed for ε = 0.2 and ε = 0.0, then evaluates the frozen Q-tables and baseline on 10,000 new games per evaluation seed.
+
+Results: `outputs/part-d/q-learning/`
+
+**Tests:**
+```bash
+python -m unittest discover -s tests -v
+```
+
+**Installed versions:**
+
+- Python: Python 3.12.0
+- Gymnasium: 1.4.0
+- Matplotlib: 3.11.2
+
+All experiments use the specified random seeds for reproducibility. No API keys or GPU are required
 
 ## Part A — Count states and actions
 
@@ -118,15 +163,102 @@ All three methods evaluate the **same fixed policy**, rather than learning new a
 
 ### Q-learning and baseline evaluation
 
-| Training seed | Policy / epsilon | Evaluation seed | Wins | Losses | Draws | Cut-offs | Mean reward |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+I implemented tabular Q-learning using Gymnasium `Blackjack-v1` with `natural=False` and `sab=False`.
+
+**Training settings:**
+
+- Training seeds: 11, 22, 33
+- Training games: 50,000 per seed and epsilon
+- Epsilon: 0.2 and 0.0
+- Learning rate: α = 0.1
+- Discount factor: γ = 1.0
+- Total training games: 300,000
+
+With ε = 0.2, the agent sometimes chooses a random action. With ε = 0, it uses greedy action selection, but ties are still resolved randomly.
+
+I evaluated each trained Q-table on 10,000 new games using seeds 1011, 1022 and 1033. Evaluation used frozen Q-tables, without exploration or learning.
+
+**Evaluation results:**
+
+| Train seed | Policy / ε | Eval seed | Wins | Losses | Draws | Cut-offs | Mean reward |
+|------------|------------|-----------|-----:|-------:|------:|---------:|------------:|
+| 11         | Baseline   | 1011      | 2962 |   6462 |   576 |        0 |     -0.3500 |
+| 11         | Q / 0.2    | 1011      | 4260 |   4819 |   921 |        0 |     -0.0559 |
+| 11         | Q / 0.0    | 1011      | 4120 |   4853 |  1027 |        0 |     -0.0733 |
+| 22         | Baseline   | 1022      | 2935 |   6481 |   584 |        0 |     -0.3546 |
+| 22         | Q / 0.2    | 1022      | 4209 |   4881 |   910 |        0 |     -0.0672 |
+| 22         | Q / 0.0    | 1022      | 4187 |   4903 |   910 |        0 |     -0.0716 |
+| 33         | Baseline   | 1033      | 2950 |   6496 |   554 |        0 |     -0.3546 |
+| 33         | Q / 0.2    | 1033      | 4211 |   4945 |   844 |        0 |     -0.0734 |
+| 33         | Q / 0.0    | 1033      | 4174 |   4909 |   917 |        0 |     -0.0735 |
+
+The baseline results are the same for both epsilon experiments because the same evaluation seeds and baseline policy were used.
+
+**Improvement over baseline:**
+
+| Seed | ε = 0.2 | ε = 0.0 |
+|------|--------:|--------:|
+| 11   | +0.2941 | +0.2767 |
+| 22   | +0.2874 | +0.2830 |
+| 33   | +0.2812 | +0.2811 |
+
+The average mean rewards across the three seeds were:
+
+- Baseline: **-0.3531**
+- Q-learning, ε = 0.2: **-0.0655**
+- Q-learning, ε = 0.0: **-0.0728**
+
+**Q-learning improved over the baseline for every seed in both experiments.** The ε = 0.2 experiment also performed slightly better than ε = 0 across all three evaluation seeds, although the differences were small for seeds 22 and 33.
+
+All evaluation games completed successfully, with **zero cut-offs**.
+
+[Full evaluation results](outputs/part-d/q-learning/evaluation.csv)
 
 ### Plots and learned policies
 
-Link training curves, Q-tables, hit/stick policy tables and state-action counts.
-Separate usable-ace and no-usable-ace results.
+I saved training mean rewards in blocks of 1,000 games, learned Q-values, state-action visit counts and greedy HIT/STICK policies.
+
+**State-action coverage:**
+
+| Seed | Epsilon | States visited | Both actions tried | Untried state-action pairs |
+|------|--------:|---------------:|-------------------:|---------------------------:|
+| 11   |     0.2 |            280 |                280 |                        160 |
+| 22   |     0.2 |            280 |                280 |                        160 |
+| 33   |     0.2 |            280 |                280 |                        160 |
+| 11   |     0.0 |            280 |                259 |                        181 |
+| 22   |     0.0 |            280 |                261 |                        179 |
+| 33   |     0.0 |            280 |                258 |                        182 |
+
+With ε = 0.2, both actions were tried in all 280 visited states. Without the exploration branch, some visited states had only one action tried.
+
+Untried actions have Q = 0 only because of initialization. This does not prove that these actions are good.
+
+Q-values and policies are shown separately for usable ace = 0 and usable ace = 1.
+
+**Saved outputs:**
+
+- [Training reward plot](outputs/part-d/q-learning/training_mean_reward.png)
+- [Training reward blocks](outputs/part-d/q-learning/training_blocks.csv)
+- [Q-values and action visits](outputs/part-d/q-learning/q_values.csv)
+- [Greedy policy coverage](outputs/part-d/q-learning/greedy_policies.csv)
+- [Q-value tables](outputs/part-d/q-learning/q_tables.md)
+- [HIT/STICK policy tables](outputs/part-d/q-learning/policy_tables.md)
+- [Evaluation results](outputs/part-d/q-learning/evaluation.csv)
+- [Cut-off records](outputs/part-d/q-learning/cutoffs.csv)
+- [Full Q-learning summary](outputs/part-d/q-learning/summary.md)
 
 ### Explain your results
 
-Address prediction versus control, terminal updates, usable aces, exploration,
-coverage, variation across seeds and whether the learned policy improved.
+**Learning methods:** Model-Based Learning estimates transition probabilities and rewards. Monte Carlo and TD(0) learn state values under a fixed policy. Q-learning learns action values and can improve action selection.
+
+**Terminal states:** When a game ends, the Q-learning target equals the immediate reward. No future value is added.
+
+**Usable ace:** The usable-ace flag is part of the observation because an ace can count as 11 or 1. The agent may learn different actions for hands with the same sum but different ace status.
+
+**Exploration:** Epsilon-greedy exploration helps the agent try both HIT and STICK. The ε = 0.2 experiment had better state-action coverage than ε = 0.
+
+**Limited visits:** Rare states and untried actions have less reliable estimates. Initialized zero Q-values are not evidence of good decisions.
+
+**Evaluation:** Q-learning achieved higher mean rewards than the fixed baseline in all six trained-policy evaluations. However, training results varied across seeds, and limited training does not guarantee an optimal policy or improvement in every future run.
+
+**Conclusion:** Q-learning successfully learned a better policy than the hit-below-20 baseline in these experiments. Exploration with ε = 0.2 provided better action coverage and slightly higher evaluation mean rewards than ε = 0 in the tested runs.

@@ -1,0 +1,32 @@
+{
+  "python": "3.12.0",
+  "gymnasium": "1.4.0",
+  "matplotlib": "3.11.2",
+  "environment": "Blackjack-v1",
+  "natural": false,
+  "sab": false,
+  "gamma": 1.0,
+  "alpha": 0.1,
+  "epsilons": [
+    0.2,
+    0.0
+  ],
+  "training_seeds": [
+    11,
+    22,
+    33
+  ],
+  "evaluation_seeds": {
+    "11": 1011,
+    "22": 1022,
+    "33": 1033
+  },
+  "train_games_per_seed_and_epsilon": 50000,
+  "evaluation_games_per_policy_and_seed_and_epsilon": 10000,
+  "training_reward_block_size": 1000,
+  "max_player_actions_per_game": 100,
+  "exploration": "uniform across 0=stick and 1=hit",
+  "tie_breaking": "random among maximizers, seeded action RNG",
+  "evaluation": "frozen Q, epsilon=0; baseline evaluated with same env seed",
+  "cutoffs": "not wins/losses/draws; excluded from mean reward; no update at cutoff step"
+}
