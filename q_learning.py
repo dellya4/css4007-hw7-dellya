@@ -1,7 +1,3 @@
-"""
-Run: python q_learning.py
-Smoke: python q_learning.py --train-games 200 --eval-games 100 --block-size 100 --output outputs/part-d/q-learning-smoke
-"""
 from __future__ import annotations
 
 import argparse
